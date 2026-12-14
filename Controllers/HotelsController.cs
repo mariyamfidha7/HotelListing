@@ -1,0 +1,91 @@
+using HotelListing.Api.Data;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace HotelListing.Api.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+
+    public class HotelsController : ControllerBase
+    {
+        public static List<Hotel> hotels = new List<Hotel>
+    {
+        new Hotel 
+        {
+            Id = 1,
+            Name = "Marriot",
+            Address = "123 Main St, City, Country",
+            Rating = 4
+        },
+        new Hotel 
+        {
+            Id = 2,
+            Name = "Hilton",
+            Address = "456 Elm St, City, Country",
+            Rating = 5
+        },  
+    };
+        // GET: api/<HotelsController>
+        [HttpGet]
+        public ActionResult<IEnumerable<Hotel>> Get()
+        {
+            return Ok(hotels);
+        }
+
+        // GET api/<HotelsController>/5
+        [HttpGet("{id}")]
+        public ActionResult<Hotel> Get(int id)
+        {
+            var hotel = hotels.FirstOrDefault(h => h.Id == id);
+            if(hotel==null)
+            {
+                return NotFound();
+            }
+            return Ok(hotel);
+        }
+
+        // Post api/<HotelsController>/5
+        [HttpPost]
+        public ActionResult<Hotel> Post([FromBody] Hotel hotel)
+        {
+            if(hotels.Any(h => h.Id == hotel.Id))
+            {
+                return BadRequest("Hotel with the same ID already exists.");
+            }
+            hotels.Add(hotel);
+            return CreatedAtAction(nameof(Get), new { id = hotel.Id }, hotel);
+        }
+
+        // PUT api/<HotelsController>/5
+        [HttpPut("{id}")]
+        public ActionResult Put(int id, [FromBody]Hotel updatedHotel)
+        {
+            var existingHotel = hotels.FirstOrDefault(h => h.Id == id);
+            if(existingHotel == null)
+            {
+                return NotFound();
+            }
+
+            existingHotel.Name = updatedHotel.Name;
+            existingHotel.Address = updatedHotel.Address;
+            existingHotel.Rating = updatedHotel.Rating;
+
+            return NoContent();
+        }
+
+        // DELETE api/<HotelsController>/5
+        [HttpDelete("{id}")]
+        public ActionResult Delete(int id)
+        {
+            var hotel = hotels.FirstOrDefault(h => h.Id == id);
+            if (hotel == null)
+            {
+                return NotFound(new { message = "Hotel not found" });
+            }
+
+            hotels.Remove(hotel);
+            return NoContent();
+        }
+    }
+}
