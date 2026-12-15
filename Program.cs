@@ -1,6 +1,13 @@
+using HotelListing.Api.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+// Configure PostgreSQL database context
+builder.Services.AddDbContext<HotelListingDbContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("HotelListingDbConnectionString")));
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
