@@ -1,91 +1,57 @@
-using HotelListing.Api.Data;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using HotelListing.Api.Data;
+using HotelListing.Api.DTOs.Hotel;
+using HotelListing.Api.Contracts;
+using HotelListing.Api.Results;
 
-namespace HotelListing.Api.Controllers
+namespace HotelListing.Api.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class HotelsController(IHotelsService hotelsService) : BaseApiController
 {
-    [Route("api/[controller]")]
-    [ApiController]
 
-    public class HotelsController : ControllerBase
+    // GET: api/Hotels
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<GetHotelsDto>>> GetHotels()
     {
-        public static List<Hotel> hotels = new List<Hotel>
+        var hotels = await hotelsService.GetHotelsAsync();
+        return ToActionResult(hotels);
+    }
+
+    // GET: api/Hotels/5
+    [HttpGet("{id}")]
+    public async Task<ActionResult<GetHotelDto>> GetHotel(int id)
     {
-        new Hotel 
+        var hotel = await hotelsService.GetHotelAsync(id);
+        return ToActionResult(hotel);
+    }
+
+    // PUT: api/Hotels/5
+    [HttpPut("{id}")]
+    public async Task<IActionResult> PutHotel(int id, UpdateHotelDto hotelDto)
+    {
+        var result = await hotelsService.UpdateHotelAsync(id, hotelDto);
+        return ToActionResult(result);
+    }
+
+    // POST: api/Hotels
+    [HttpPost]
+    public async Task<ActionResult<Hotel>> PostHotel(CreateHotelDto hotelDto)
+    {
+        var result = await hotelsService.CreateHotelAsync(hotelDto);
+        if (!result.IsSuccess)
         {
-            Id = 1,
-            Name = "Marriot",
-            Address = "123 Main St, City, Country",
-            Rating = 4
-        },
-        new Hotel 
-        {
-            Id = 2,
-            Name = "Hilton",
-            Address = "456 Elm St, City, Country",
-            Rating = 5
-        },  
-    };
-        // GET: api/<HotelsController>
-        [HttpGet]
-        public ActionResult<IEnumerable<Hotel>> Get()
-        {
-            return Ok(hotels);
+            return MapErrorsToResponse(result.Errors);
         }
+        return CreatedAtAction(nameof(GetHotel), new { id = result.Value!.Id }, result.Value);
+    }
 
-        // GET api/<HotelsController>/5
-        [HttpGet("{id}")]
-        public ActionResult<Hotel> Get(int id)
-        {
-            var hotel = hotels.FirstOrDefault(h => h.Id == id);
-            if(hotel==null)
-            {
-                return NotFound();
-            }
-            return Ok(hotel);
-        }
-
-        // Post api/<HotelsController>/5
-        [HttpPost]
-        public ActionResult<Hotel> Post([FromBody] Hotel hotel)
-        {
-            if(hotels.Any(h => h.Id == hotel.Id))
-            {
-                return BadRequest("Hotel with the same ID already exists.");
-            }
-            hotels.Add(hotel);
-            return CreatedAtAction(nameof(Get), new { id = hotel.Id }, hotel);
-        }
-
-        // PUT api/<HotelsController>/5
-        [HttpPut("{id}")]
-        public ActionResult Put(int id, [FromBody]Hotel updatedHotel)
-        {
-            var existingHotel = hotels.FirstOrDefault(h => h.Id == id);
-            if(existingHotel == null)
-            {
-                return NotFound();
-            }
-
-            existingHotel.Name = updatedHotel.Name;
-            existingHotel.Address = updatedHotel.Address;
-            existingHotel.Rating = updatedHotel.Rating;
-
-            return NoContent();
-        }
-
-        // DELETE api/<HotelsController>/5
-        [HttpDelete("{id}")]
-        public ActionResult Delete(int id)
-        {
-            var hotel = hotels.FirstOrDefault(h => h.Id == id);
-            if (hotel == null)
-            {
-                return NotFound(new { message = "Hotel not found" });
-            }
-
-            hotels.Remove(hotel);
-            return NoContent();
-        }
+    // DELETE: api/Hotels/5
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteHotel(int id)
+    {
+        var result = await hotelsService.DeleteHotelAsync(id);
+        return ToActionResult(result);
     }
 }

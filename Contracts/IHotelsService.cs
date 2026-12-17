@@ -1,0 +1,16 @@
+using System;
+using HotelListing.Api.DTOs.Hotel;
+using HotelListing.Api.Results;
+
+namespace HotelListing.Api.Contracts;
+
+public interface IHotelsService
+{
+    Task<bool> HotelExistsAsync(int id);
+    Task<bool> HotelExistsAsync(string name);
+    Task<Result<IEnumerable<GetHotelsDto>>> GetHotelsAsync();
+    Task<Result<GetHotelDto>> GetHotelAsync(int id);
+    Task<Result<GetHotelDto>> CreateHotelAsync(CreateHotelDto createDto);
+    Task<Result> UpdateHotelAsync(int id, UpdateHotelDto updateDto);
+    Task<Result> DeleteHotelAsync(int id);
+}
